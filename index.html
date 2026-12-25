@@ -55,15 +55,12 @@ label{display:grid;font-size:.85rem;color:var(--mut)}
 
 <button id="back" hidden>→ ارجع للرئيسية</button>
 <section id="s" hidden>
-<div class="totals" id="tot"></div>
 <form id="sf">
-<label>اسم المنتج<input name="name" required></label>
-<label>اسم أهل المشتري<input name="who"></label>
-<label>سعر الشراء (للقطعة)<input name="buy" type="number" step="any" min="0" required></label>
-<label>سعر البيع (للقطعة)<input name="sell" type="number" step="any" min="0" required></label>
-<label>الكمية<input name="qty" type="number" step="any" min="0" value="1" required></label>
+<label>اسم الشخص<input name="name" required></label>
+<label>اسم الشيء<input name="item" required></label>
+<label>السعر<input name="amt" type="number" step="any" min="0" required></label>
 <label>التاريخ<input name="date" type="date" required></label>
-<button class="main wide">زيد البيعة</button>
+<button class="main wide">زيد</button>
 </form>
 <div id="sl"></div>
 </section>
@@ -72,11 +69,11 @@ label{display:grid;font-size:.85rem;color:var(--mut)}
 <form id="tf">
 <label>رقم الشاحنة<input name="num" required></label>
 <label>اسم السائق<input name="driver"></label>
-<label>من<input name="from"></label>
-<label>إلى<input name="to" required></label>
-<label>كم رافدة<input name="load"></label>
+<label>ذهاب<input name="from"></label>
+<label>رجوع<input name="to" required></label>
+<label>كم من گزوال<input name="load"></label>
 <label>تاريخ السفر<input name="date" type="date" required></label>
-<label>كم زگلت فالسفر<input name="cost" type="number" step="any" min="0"></label>
+<label>استلام المجموع<input name="cost" type="number" step="any" min="0"></label>
 <label>ملاحظات<input name="note"></label>
 <button class="main wide">تسجيل الرحلة</button>
 </form>
@@ -150,7 +147,7 @@ function drawVid(){
 
 // الخانات الجديدة: [العنوان، المفتاح، الحقول]
 const X={d:['الدين','debts',[['name','اسم المدين'],['amt','المبلغ','number'],['date','التاريخ','date']]],
-b:['صوملك','bills',[['num','رقم السيارة'],['to','اتجاه السيارة'],['amt','فاتورة حساب صونلك','number'],['date','التاريخ','date']]],
+b:['صونلك','bills',[['num','رقم السيارة'],['to','اتجاه السيارة'],['amt','فاتورة حساب صونلك','number'],['date','التاريخ','date']]],
 i:['دخل السيارات','inc',[['name','السيارة'],['amt','الدخل','number'],['date','التاريخ','date']]],
 g:['گزوال','gaz',[['num','رقم السيارة'],['shape','شكل السيارة'],['l','عدد الگزوال (لتر)','number'],['amt','الثمن','number'],['date','التاريخ','date']]]};
 for(const [k,[title,key,fields]] of Object.entries(X)){
@@ -179,10 +176,10 @@ function drawX(){
       return d}).reverse());
   }
   const items=c=>sum(c.items,x=>x.amt);
-  const groups=[['المبيعات',sum(data.sales,x=>x.sell*x.qty)],['الدين',sum(data.debts.filter(x=>!x.done),x=>x.amt)],['صوملك',sum(data.bills,x=>x.amt)],['دخل السيارات',sum(data.inc,x=>x.amt)],['گزوال',sum(data.gaz,x=>x.amt)],['الشاحنات (كم زگلت)',sum(data.trips,x=>x.cost)],...data.custom.map(c=>[c.name,items(c)])];
+  const groups=[['التكاليف',sum(data.costs,x=>x.amt)],['الدين',sum(data.debts.filter(x=>!x.done),x=>x.amt)],['صونلك',sum(data.bills,x=>x.amt)],['دخل السيارات',sum(data.inc,x=>x.amt)],['گزوال',sum(data.gaz,x=>x.amt)],['الشاحنات (كم زگلت)',sum(data.trips,x=>x.cost)],...data.custom.map(c=>[c.name,items(c)])];
   const out=el('div');out.style.fontSize='1.3rem';
   const pick=(label,v,cls)=>{const b=el('button','= '+label,cls);b.style.cssText='width:100%;margin-top:8px';b.onclick=()=>{
-    const lists={'المبيعات':[data.sales],'الدين':[data.debts],'صوملك':[data.bills],'دخل السيارات':[data.inc],'گزوال':[data.gaz],'الشاحنات (كم زگلت)':[data.trips]};
+    const lists={'التكاليف':[data.costs],'الدين':[data.debts],'صونلك':[data.bills],'دخل السيارات':[data.inc],'گزوال':[data.gaz],'الشاحنات (كم زگلت)':[data.trips]};
     data.custom.forEach(c=>lists[c.name]=[c.items]);
     const all=(lists[label]||Object.values(lists).flat()).flat();
     const zero=el('button','🔄 صفّر وجدد'),back=el('button','رجع القديم');zero.style.width=back.style.width='100%';
@@ -192,23 +189,31 @@ function drawX(){
   $('#a').replaceChildren(el('b','بدك مجموع شنهي؟'),out,pick('جميع الخانات',groups.reduce((t,g)=>t+g[1],0),'main'),...groups.map(g=>pick(g[0],g[1])));
 }
 
-const names={a:'= المجموع',s:'المبيعات',d:'الدين',b:'صوملك',i:'دخل السيارات',g:'گزوال',t:'الشاحنات',v:'الفيدانج',w:'ملاحظاتي',c:'الحاسبة'};
+const names={a:'= المجموع',s:'التكاليف',d:'الدين',b:'صونلك',i:'دخل السيارات',g:'گزوال',t:'الشاحنات',v:'الفيدانج',w:'ملاحظاتي',c:'الحاسبة'};
 $('#note').value=data.note||'';
 $('#note').oninput=e=>{data.note=e.target.value;save()};
-const icons={a:'🧮',s:'🛒',d:'📒',b:'💡',i:'💰',g:'⛽',t:'🚚',v:'🔧',w:'📝',c:'➗'};
+const icons={a:'🧮',s:'🧾',d:'📒',b:'💡',i:'💰',g:'⛽',t:'🚚',v:'🔧',w:'📝',c:'➗'};
 function show(k){for(const j in names)$('#'+j).hidden=j!=k;$('nav').hidden=!!k;$('#back').hidden=!k;$('#back').dataset.to=data.custom.find(c=>c.id==k)?.parent||'';$('h1').textContent=k?names[k]:'محمدباب\nشغلتي';scrollTo(0,0)}
 $('#back').onclick=()=>show($('#back').dataset.to);
 for(const k in names){const b=el('button');b.append(el('i',icons[k]),el('span',names[k]));b.onclick=()=>show(k);$('nav').append(b)}
 // خانات يزيدها المستخدم براسو
 data.custom=data.custom||[];
+const COST=/^\s*(ال)?[مت]كاليف\s*$/;
+data.costs=data.costs||[];
+if(data.custom.some(c=>COST.test(c.name))){
+  data.custom.filter(c=>COST.test(c.name)).forEach(c=>data.costs.push(...c.items));
+  data.custom=data.custom.filter(c=>!COST.test(c.name));save();
+}
 // كل خانة جديدة تبقى داخل الخانة اللي انصنعت فيها
 const PARENTS=['s','d','b','i','g','t','v','w'];
 data.custom.forEach(c=>{if(!PARENTS.includes(c.parent))c.parent='d'});
 function mk(c){
+  if(COST.test(c.name))c.name='التكاليف';
+  const cost=c.name=='التكاليف';
   names[c.id]=c.name;
   const s=el('section'),f=el('form'),list=el('div');
   s.id=c.id;s.hidden=true;list.id=c.id+'l';
-  for(const [name,text,type,req] of [['name','الاسم','text',true],['amt','المبلغ','number'],['date','التاريخ','date',true],['note','ملاحظة','text'],['shot','صورة','file']]){const l=el('label',text),inp=el('input');inp.name=name;inp.type=type;inp.required=!!req;if(type=='number')inp.step='any';if(type=='file'){inp.accept='image/*';l.className='wide'}l.append(inp);f.append(l)}
+  for(const [name,text,type,req] of cost?[['name','اسم الشخص','text',true],['item','اسم الشيء','text',true],['amt','السعر','number',true],['date','التاريخ','date',true]]:[['name','الاسم','text',true],['amt','المبلغ','number'],['date','التاريخ','date',true],['note','ملاحظة','text'],['shot','صورة','file']]){const l=el('label',text),inp=el('input');inp.name=name;inp.type=type;inp.required=!!req;if(type=='number')inp.step='any';if(type=='file'){inp.accept='image/*';l.className='wide'}l.append(inp);f.append(l)}
   f.append(el('button','زيد','main wide'));
   const dt=()=>f.elements.date.value=today();dt();
   f.onsubmit=e=>{e.preventDefault();const o=Object.fromEntries(new FormData(f)),shot=o.shot;delete o.shot;c.items.push(o);save();draw();if(shot&&shot.size)keep(o,shot);f.reset();dt()};
@@ -229,7 +234,7 @@ function drawC(){
     row.append(open,k);return row}));
   for(const c of data.custom){
     const total=sum(c.items,x=>x.amt);
-    $('#'+c.id+'l').replaceChildren(el('b','المجموع: '+n(total)),...c.items.map((x,i)=>{const d=el('div',null,'item'),r=el('div',null,'row');r.append(el('b',x.name),el('b',n(x.amt)));d.append(r,el('small',x.date+(x.note?'، '+x.note:'')),del(c.items,i),proof(x,'صورة'));return d}).reverse());
+    $('#'+c.id+'l').replaceChildren(el('b','المجموع: '+n(total)+(c.name=='التكاليف'?'، العدد: '+c.items.filter(x=>!x.z).length:'')),...c.items.map((x,i)=>{const d=el('div',null,'item'),r=el('div',null,'row');r.append(el('b',x.name),el('b',n(x.amt)));d.append(r,el('small',(x.item?x.item+'، ':'')+x.date+(x.note?'، '+x.note:'')),del(c.items,i),proof(x,'صورة'));return d}).reverse());
     
   }
 }
@@ -241,29 +246,22 @@ function del(list,i){const b=el('button','امسح');b.onclick=()=>{if(b.dataset
 function draw(){
   drawVid();drawX();drawC();
   $('#np').replaceChildren(proof(data));
-  let sales=0,cost=0;
-  $('#sl').replaceChildren(...data.sales.map((x,i)=>{
-    const total=x.sell*x.qty,profit=(x.sell-x.buy)*x.qty;sales+=total;cost+=x.buy*x.qty;
+  $('#sl').replaceChildren(el('b','المجموع: '+n(sum(data.costs,x=>x.amt))+'، العدد: '+data.costs.filter(x=>!x.z).length),...data.costs.map((x,i)=>{
     const d=el('div',null,'item'),r=el('div',null,'row');
-    r.append(el('b',x.name),el('b',(profit<0?'خسارة ':'ربح ')+n(Math.abs(profit)),profit<0?'bad':'good'));
-    if(x.who)d.append(el('small','أهل: '+x.who));
-    d.append(r,el('small',`شراء ${n(x.buy)}، بيع ${n(x.sell)}، الكمية ${n(x.qty)}`),el('small',`المجموع ${n(total)}، ${x.date}`),del(data.sales,i),proof(x));
+    r.append(el('b',x.name),el('b',n(x.amt)));
+    d.append(r,el('small',(x.item?x.item+'، ':'')+x.date+(x.note?'، '+x.note:'')),del(data.costs,i),proof(x,'صورة'));
     return d}).reverse());
-  if(!data.sales.length)$('#sl').append(el('p','لسا ما في مبيعات. ضيف أول بيعة من فوق.'));
-  const trip=data.trips.reduce((a,x)=>a+(+x.cost||0),0);
-  $('#tot').replaceChildren(...[['مجموع المبيعات',sales],['مجموع الشراء',cost],['الربح من المبيعات',sales-cost],['زگلة السفر',trip],['الصافي',sales-cost-trip]].map(([a,v])=>{const r=el('div');r.append(el('span',a),el('b',n(v),v<0?'bad':''));return r}));
   $('#tl').replaceChildren(...data.trips.map((x,i)=>{
     const d=el('div',null,'item'),r=el('div',null,'row'),b=el('button',x.done?'وصلت ✓':'مسافرة، اضغط لما توصل',x.done?'':'main');
     b.onclick=()=>{x.done=!x.done;save();draw()};
     r.append(el('b','شاحنة '+x.num),el('span',x.date));
-    d.append(r,el('small',`من ${x.from||'—'} إلى ${x.to}`),el('small',`السائق: ${x.driver||'—'}، كم رافدة: ${x.load||'—'}، كم زگلت: ${n(x.cost)}`));
+    d.append(r,el('small',`ذهاب: ${x.from||'—'}، رجوع: ${x.to}`),el('small',`السائق: ${x.driver||'—'}، كم من گزوال: ${x.load||'—'}، استلام المجموع: ${n(x.cost)}`));
     if(x.note)d.append(el('small',x.note));
     const a=el('div',null,'row');a.append(b,del(data.trips,i));d.append(a,proof(x));return d}).reverse());
-  $('#sl').prepend(el('b','المجموع: '+n(sum(data.sales,x=>x.sell*x.qty))));
   $('#tl').prepend(el('b','المجموع: '+n(sum(data.trips,x=>x.cost))));
 }
 
-for(const [id,list] of [['#sf','sales'],['#tf','trips'],['#vf','vid']]){const f=$(id),dt=()=>{if(f.elements.date)f.elements.date.value=today()};dt();f.onsubmit=e=>{e.preventDefault();data[list].push(Object.fromEntries(new FormData(f)));save();draw();f.reset();dt()}}
+for(const [id,list] of [['#sf','costs'],['#tf','trips'],['#vf','vid']]){const f=$(id),dt=()=>{if(f.elements.date)f.elements.date.value=today()};dt();f.onsubmit=e=>{e.preventDefault();data[list].push(Object.fromEntries(new FormData(f)));save();draw();f.reset();dt()}}
 
 // حاسبة: الضرب والقسمة قبل الجمع والطرح
 let ex='';
