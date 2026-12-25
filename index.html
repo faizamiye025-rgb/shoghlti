@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>دفتر الشغل</title>
+<meta name="claude:search" content="دفتر عربي لتسجيل المبيعات والربح ورحلات الشاحنات مع آلة حاسبة. يضيف المستخدم سعر الشراء والبيع والكمية فيظهر الربح والمجموع. Sales profit and truck trip ledger.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+:root{color-scheme:light;--bg:#eef1f4;--card:#fff;--ink:#14232f;--mut:#5b6b78;--line:#cfd8df;--acc:#155e75;--on:#fff;--good:#157347;--bad:#b3261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1a22;--card:#182631;--ink:#e8eef2;--mut:#9fb0bc;--line:#30424f;--acc:#67c5dc;--on:#08222b;--good:#6fd49a;--bad:#ff9b92}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1a22;--card:#182631;--ink:#e8eef2;--mut:#9fb0bc;--line:#30424f;--acc:#67c5dc;--on:#08222b;--good:#6fd49a;--bad:#ff9b92}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;touch-action:pan-x pan-y}
+input:not(#screen),select,textarea{font-size:16px!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Cairo,Tahoma,sans-serif}
+main{max-width:640px;margin:auto;padding:16px}
+h1{margin:0 0 12px;font-size:1.6rem}
+nav,.row{display:flex;gap:8px}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+nav[hidden]{display:none}
+nav button{display:grid;justify-items:center;gap:4px;padding:20px 8px;border-radius:18px;font-weight:700}
+nav i{font-style:normal;font-size:2.2rem}
+nav button:first-child{grid-column:1/-1;background:var(--acc);color:var(--on)}
+h1{background:var(--acc);color:var(--on);border-radius:18px;padding:14px;text-align:center}
+.item,.totals{border-radius:16px}
+.totals{background:var(--card);border:2px solid var(--acc);padding:12px}
+#back{width:100%}
+button,input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 12px;min-width:0}
+button{cursor:pointer}
+button.on,button.main{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:700}
+form{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+label{display:grid;font-size:.85rem;color:var(--mut)}
+.wide{grid-column:1/-1}
+.totals{margin-top:14px;border-block:3px solid var(--acc);padding:8px 0}
+.totals div,.item .row{justify-content:space-between;display:flex}
+.item{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0}
+.item small{color:var(--mut);display:block}
+.good{color:var(--good)}.bad{color:var(--bad)}
+#screen{width:100%;direction:ltr;text-align:left;font-size:2rem;margin:14px 0 8px}
+#keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;direction:ltr}
+#keys button{font-size:1.3rem}
+#msg{color:var(--bad)}
+</style>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="شغلتي">
+<link rel="apple-touch-icon" href="icon.png">
+</head>
+<body>
+<main>
+<h1 style="white-space:pre-line">محمدباب
+شغلتي</h1>
+<nav></nav>
+<p id="msg" role="status"></p>
+
+<button id="back" hidden>→ ارجع للرئيسية</button>
+<section id="s" hidden>
+<div class="totals" id="tot"></div>
+<form id="sf">
+<label>اسم المنتج<input name="name" required></label>
+<label>اسم أهل المشتري<input name="who"></label>
+<label>سعر الشراء (للقطعة)<input name="buy" type="number" step="any" min="0" required></label>
+<label>سعر البيع (للقطعة)<input name="sell" type="number" step="any" min="0" required></label>
+<label>الكمية<input name="qty" type="number" step="any" min="0" value="1" required></label>
+<label>التاريخ<input name="date" type="date" required></label>
+<button class="main wide">زيد البيعة</button>
+</form>
+<div id="sl"></div>
+</section>
+
+<section id="t" hidden>
+<form id="tf">
+<label>رقم الشاحنة<input name="num" required></label>
+<label>اسم السائق<input name="driver"></label>
+<label>من<input name="from"></label>
+<label>إلى<input name="to" required></label>
+<label>كم رافدة<input name="load"></label>
+<label>تاريخ السفر<input name="date" type="date" required></label>
+<label>كم زگلت فالسفر<input name="cost" type="number" step="any" min="0"></label>
+<label>ملاحظات<input name="note"></label>
+<button class="main wide">تسجيل الرحلة</button>
+</form>
+<div id="tl"></div>
+</section>
+
+<section id="v" hidden>
+<form id="vf">
+<label>صاحب السيارة<input name="who" required></label>
+<label>رقم السيارة<input name="num" required></label>
+<label>شكل السيارة<input name="shape"></label>
+<label>شواعدة<input name="to" required></label>
+<label>المسافة (كلم)<input name="km" type="number" min="0" required></label>
+<label class="wide">من عدّل الفيدانج<input name="by"></label>
+<button class="main wide">زيد</button>
+</form>
+<div id="vl"></div>
+</section>
+
+<section id="w" hidden>
+<textarea id="note" rows="14" aria-label="ملاحظاتي" placeholder="اكتب هنا اللي بدك إياه، بينحفظ لحاله" style="width:100%;margin-top:14px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px"></textarea>
+<div id="np"></div>
+</section>
+
+<section id="c" hidden>
+<input id="screen" readonly value="0" aria-label="الحاسبة">
+<div id="keys"></div>
+</section>
+</main>
+<script>
+const $=q=>document.querySelector(q),KEY='ledger-v2';
+let data={sales:[],trips:[]};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.sales&&d.trips)data=d}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data));$('#msg').textContent=''}catch(e){$('#msg').textContent='ما انحفظت البيانات على هذا الجهاز.'}};
+const n=x=>(+x||0).toLocaleString('en',{maximumFractionDigits:2});
+const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+
+data.vid=data.vid||[];
+
+// صور الإثبات تنحفظ في IndexedDB
+const idb=new Promise((ok,no)=>{const r=indexedDB.open('ledger-pics',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>ok(r.result);r.onerror=no});
+idb.catch(()=>{});
+const tx=async(mode,fn)=>{const db=await idb;return new Promise((ok,no)=>{const t=db.transaction('p',mode),r=fn(t.objectStore('p'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=no})};
+async function keep(x,file){try{
+  const bm=await createImageBitmap(file),k=Math.min(1,1400/Math.max(bm.width,bm.height)),c=el('canvas');
+  c.width=bm.width*k;c.height=bm.height*k;c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+  const id=x.pic||'p'+Date.now()+Math.random();
+  await tx('readwrite',s=>s.put(c.toDataURL('image/jpeg',.75),id));x.pic=id;save();draw();
+}catch(e){$('#msg').textContent='ما انحفظت الصورة، جرب مرة ثانية.'}}
+function proof(x,what='صورة إثبات الإرسال'){
+  const box=el('div'),lab=el('label',(x.pic?'غيّر ':'أرفق ')+what),inp=el('input');
+  inp.type='file';inp.accept='image/*';
+  inp.onchange=()=>keep(x,inp.files[0]);
+  lab.append(inp);
+  if(x.pic){const img=el('img');img.alt='صورة الإثبات';img.style.maxWidth='100%';tx('readonly',s=>s.get(x.pic)).then(u=>{if(u)img.src=u}).catch(()=>{});const d=el('details');d.append(el('summary','✓ في إثبات، اضغط للعرض'),img);box.append(d)}
+  box.append(lab);return box}
+
+function drawVid(){
+  const cars={};data.vid.forEach(x=>(cars[x.num]=cars[x.num]||[]).push(x));
+  $('#vl').replaceChildren(...Object.entries(cars).map(([num,rows])=>{
+    const open=rows.filter(x=>!x.done),d=el('div',null,'item'),r=el('div',null,'row');
+    r.append(el('b',num),el('b',n(open.reduce((a,x)=>a+(+x.km||0),0))+' كلم'));
+    d.append(r,el('small',[...new Set([...rows.map(x=>x.who),...rows.map(x=>x.shape).filter(Boolean)])].join('، ')));
+    rows.forEach(x=>{const l=el('div',null,'row');l.append(el('small',`${x.who}: ${x.to} ${n(x.km)} كلم${x.by?'، عدّلو '+x.by:''}${x.done?' (قبل الفيدانج)':''}`),del(data.vid,data.vid.indexOf(x)));d.append(l,proof(x))});
+    const b=el('button','عملنا الفيدانج، صفّر العداد','main');
+    b.onclick=()=>{if(b.dataset.sure){open.forEach(x=>x.done=true);save();draw()}else{b.dataset.sure=1;b.textContent='متأكد؟ اضغط مرة ثانية'}};
+    if(open.length)d.append(b);
+    return d}));
+}
+
+// الخانات الجديدة: [العنوان، المفتاح، الحقول]
+const X={d:['الدين','debts',[['name','اسم المدين'],['amt','المبلغ','number'],['date','التاريخ','date']]],
+b:['صوملك','bills',[['num','رقم السيارة'],['to','اتجاه السيارة'],['amt','فاتورة حساب صونلك','number'],['date','التاريخ','date']]],
+i:['دخل السيارات','inc',[['name','السيارة'],['amt','الدخل','number'],['date','التاريخ','date']]],
+g:['گزوال','gaz',[['num','رقم السيارة'],['shape','شكل السيارة'],['l','عدد الگزوال (لتر)','number'],['amt','الثمن','number'],['date','التاريخ','date']]]};
+for(const [k,[title,key,fields]] of Object.entries(X)){
+  data[key]=data[key]||[];
+  const s=el('section'),f=el('form'),list=el('div');s.id=k;s.hidden=true;list.id=key;
+  for(const [name,text,type] of fields){const l=el('label',text),inp=el('input');inp.name=name;inp.type=type||'text';if(type=='number'){inp.step='any';inp.min=0}inp.required=name!='shape';l.append(inp);f.append(l)}
+  if(key=='inc'||key=='bills'){const l=el('label',key=='inc'?'كبتيرة (سكرين شوت إثبات الإرسال)':'صورة الفكاتير','wide'),inp=el('input');inp.type='file';inp.accept='image/*';inp.name='shot';l.append(inp);f.append(l)}
+  f.append(el('button','زيد','main wide'));
+  const dt=()=>f.elements.date.value=today();
+  f.onsubmit=e=>{e.preventDefault();const o=Object.fromEntries(new FormData(f)),shot=o.shot;delete o.shot;data[key].push(o);save();draw();if(shot&&shot.size)keep(o,shot);f.reset();dt()};
+  s.append(f,list);$('#c').before(s);setTimeout(dt);
+}
+{const s=el('section',null,'totals');s.id='a';s.hidden=true;$('#c').before(s)}
+const sum=(a,f)=>a.reduce((t,x)=>t+(x.z?0:+f(x)||0),0);
+function drawX(){
+  for(const [title,key] of Object.values(X)){
+    const a=data[key];
+    $('#'+key).replaceChildren(el('b','المجموع: '+n(sum(a,x=>x.amt))+(key=='gaz'?'، اللترات: '+n(sum(a,x=>x.l)):'')),...a.map((x,i)=>{
+      const d=el('div',null,'item'),r=el('div',null,'row');
+      r.append(el('b',x.name||x.num),el('b',n(x.amt)));
+      d.append(r,el('small',(key=='gaz'?`${x.shape||''} ${n(x.l)} لتر، `:'')+(key=='bills'&&x.to?`شواعدة: ${x.to}، `:'')+x.date));
+      if(key=='debts'){const b=el('button',x.done?'خلّص ✓':'باقي، اضغط لما يخلّص');b.onclick=()=>{x.done=!x.done;save();draw()};d.append(b)}
+      d.append(del(a,i));
+      if(key=='bills')d.append(proof(x,'صورة الفاتورة'));
+      if(key=='inc')d.append(proof(x,'سكرين شوت'));
+      return d}).reverse());
+  }
+  const items=c=>sum(c.items,x=>x.amt);
+  const groups=[['المبيعات',sum(data.sales,x=>x.sell*x.qty)],['الدين',sum(data.debts.filter(x=>!x.done),x=>x.amt)],['صوملك',sum(data.bills,x=>x.amt)],['دخل السيارات',sum(data.inc,x=>x.amt)],['گزوال',sum(data.gaz,x=>x.amt)],['الشاحنات (كم زگلت)',sum(data.trips,x=>x.cost)],...data.custom.map(c=>[c.name,items(c)])];
+  const out=el('div');out.style.fontSize='1.3rem';
+  const pick=(label,v,cls)=>{const b=el('button','= '+label,cls);b.style.cssText='width:100%;margin-top:8px';b.onclick=()=>{
+    const lists={'المبيعات':[data.sales],'الدين':[data.debts],'صوملك':[data.bills],'دخل السيارات':[data.inc],'گزوال':[data.gaz],'الشاحنات (كم زگلت)':[data.trips]};
+    data.custom.forEach(c=>lists[c.name]=[c.items]);
+    const all=(lists[label]||Object.values(lists).flat()).flat();
+    const zero=el('button','🔄 صفّر وجدد'),back=el('button','رجع القديم');zero.style.width=back.style.width='100%';
+    zero.onclick=()=>{if(!zero.dataset.sure){zero.dataset.sure=1;zero.textContent='متأكد؟ اضغط مرة ثانية';return}all.forEach(x=>x.z=1);save();draw()};
+    back.onclick=()=>{all.forEach(x=>delete x.z);save();draw()};
+    out.replaceChildren(el('span','مجموع '+label+': '),el('b',n(v)),zero,back)};return b};
+  $('#a').replaceChildren(el('b','بدك مجموع شنهي؟'),out,pick('جميع الخانات',groups.reduce((t,g)=>t+g[1],0),'main'),...groups.map(g=>pick(g[0],g[1])));
+}
+
+const names={a:'= المجموع',s:'المبيعات',d:'الدين',b:'صوملك',i:'دخل السيارات',g:'گزوال',t:'الشاحنات',v:'الفيدانج',w:'ملاحظاتي',c:'الحاسبة'};
+$('#note').value=data.note||'';
+$('#note').oninput=e=>{data.note=e.target.value;save()};
+const icons={a:'🧮',s:'🛒',d:'📒',b:'💡',i:'💰',g:'⛽',t:'🚚',v:'🔧',w:'📝',c:'➗'};
+function show(k){for(const j in names)$('#'+j).hidden=j!=k;$('nav').hidden=!!k;$('#back').hidden=!k;$('#back').dataset.to=data.custom.find(c=>c.id==k)?.parent||'';$('h1').textContent=k?names[k]:'محمدباب\nشغلتي';scrollTo(0,0)}
+$('#back').onclick=()=>show($('#back').dataset.to);
+for(const k in names){const b=el('button');b.append(el('i',icons[k]),el('span',names[k]));b.onclick=()=>show(k);$('nav').append(b)}
+// خانات يزيدها المستخدم براسو
+data.custom=data.custom||[];
+// كل خانة جديدة تبقى داخل الخانة اللي انصنعت فيها
+const PARENTS=['s','d','b','i','g','t','v','w'];
+data.custom.forEach(c=>{if(!PARENTS.includes(c.parent))c.parent='d'});
+function mk(c){
+  names[c.id]=c.name;
+  const s=el('section'),f=el('form'),list=el('div');
+  s.id=c.id;s.hidden=true;list.id=c.id+'l';
+  for(const [name,text,type,req] of [['name','الاسم','text',true],['amt','المبلغ','number'],['date','التاريخ','date',true],['note','ملاحظة','text'],['shot','صورة','file']]){const l=el('label',text),inp=el('input');inp.name=name;inp.type=type;inp.required=!!req;if(type=='number')inp.step='any';if(type=='file'){inp.accept='image/*';l.className='wide'}l.append(inp);f.append(l)}
+  f.append(el('button','زيد','main wide'));
+  const dt=()=>f.elements.date.value=today();dt();
+  f.onsubmit=e=>{e.preventDefault();const o=Object.fromEntries(new FormData(f)),shot=o.shot;delete o.shot;c.items.push(o);save();draw();if(shot&&shot.size)keep(o,shot);f.reset();dt()};
+  s.append(f,list);$('#c').before(s);
+}
+for(const p of PARENTS){
+  const wrap=el('div'),subs=el('div'),box=el('div',null,'row'),inp=el('input'),b=el('button','➕ زيد خانة','main');
+  wrap.style.marginTop='20px';subs.id='sub-'+p;inp.placeholder='اسم الخانة الجديدة';inp.style.flex='1';
+  b.onclick=()=>{const name=inp.value.trim();if(!name){inp.focus();return}const c={id:'x'+Date.now(),name,parent:p,items:[]};data.custom.push(c);save();mk(c);inp.value='';draw()};
+  box.append(inp,b);wrap.append(subs,box);$('#'+p).append(wrap);
+}
+data.custom.forEach(mk);
+function drawC(){
+  for(const p of PARENTS)$('#sub-'+p).replaceChildren(...data.custom.filter(c=>c.parent==p).map(c=>{
+    const row=el('div',null,'row'),open=el('button','📁 '+c.name),k=el('button','🗑️');
+    row.style.marginBottom='8px';open.style.flex='1';open.onclick=()=>show(c.id);k.setAttribute('aria-label','امسح');
+    k.onclick=()=>{if(!k.dataset.sure){k.dataset.sure=1;k.textContent='متأكد؟ امسح';return}data.custom.splice(data.custom.indexOf(c),1);save();$('#'+c.id).remove();delete names[c.id];draw()};
+    row.append(open,k);return row}));
+  for(const c of data.custom){
+    const total=sum(c.items,x=>x.amt);
+    $('#'+c.id+'l').replaceChildren(el('b','المجموع: '+n(total)),...c.items.map((x,i)=>{const d=el('div',null,'item'),r=el('div',null,'row');r.append(el('b',x.name),el('b',n(x.amt)));d.append(r,el('small',x.date+(x.note?'، '+x.note:'')),del(c.items,i),proof(x,'صورة'));return d}).reverse());
+    
+  }
+}
+
+
+// حذف بضغطتين بدل نافذة تأكيد
+function del(list,i){const b=el('button','امسح');b.onclick=()=>{if(b.dataset.sure){list.splice(i,1);save();draw()}else{b.dataset.sure=1;b.textContent='متأكد؟ اضغط مرة ثانية';setTimeout(()=>{delete b.dataset.sure;b.textContent='امسح'},3000)}};return b}
+
+function draw(){
+  drawVid();drawX();drawC();
+  $('#np').replaceChildren(proof(data));
+  let sales=0,cost=0;
+  $('#sl').replaceChildren(...data.sales.map((x,i)=>{
+    const total=x.sell*x.qty,profit=(x.sell-x.buy)*x.qty;sales+=total;cost+=x.buy*x.qty;
+    const d=el('div',null,'item'),r=el('div',null,'row');
+    r.append(el('b',x.name),el('b',(profit<0?'خسارة ':'ربح ')+n(Math.abs(profit)),profit<0?'bad':'good'));
+    if(x.who)d.append(el('small','أهل: '+x.who));
+    d.append(r,el('small',`شراء ${n(x.buy)}، بيع ${n(x.sell)}، الكمية ${n(x.qty)}`),el('small',`المجموع ${n(total)}، ${x.date}`),del(data.sales,i),proof(x));
+    return d}).reverse());
+  if(!data.sales.length)$('#sl').append(el('p','لسا ما في مبيعات. ضيف أول بيعة من فوق.'));
+  const trip=data.trips.reduce((a,x)=>a+(+x.cost||0),0);
+  $('#tot').replaceChildren(...[['مجموع المبيعات',sales],['مجموع الشراء',cost],['الربح من المبيعات',sales-cost],['زگلة السفر',trip],['الصافي',sales-cost-trip]].map(([a,v])=>{const r=el('div');r.append(el('span',a),el('b',n(v),v<0?'bad':''));return r}));
+  $('#tl').replaceChildren(...data.trips.map((x,i)=>{
+    const d=el('div',null,'item'),r=el('div',null,'row'),b=el('button',x.done?'وصلت ✓':'مسافرة، اضغط لما توصل',x.done?'':'main');
+    b.onclick=()=>{x.done=!x.done;save();draw()};
+    r.append(el('b','شاحنة '+x.num),el('span',x.date));
+    d.append(r,el('small',`من ${x.from||'—'} إلى ${x.to}`),el('small',`السائق: ${x.driver||'—'}، كم رافدة: ${x.load||'—'}، كم زگلت: ${n(x.cost)}`));
+    if(x.note)d.append(el('small',x.note));
+    const a=el('div',null,'row');a.append(b,del(data.trips,i));d.append(a,proof(x));return d}).reverse());
+  $('#sl').prepend(el('b','المجموع: '+n(sum(data.sales,x=>x.sell*x.qty))));
+  $('#tl').prepend(el('b','المجموع: '+n(sum(data.trips,x=>x.cost))));
+}
+
+for(const [id,list] of [['#sf','sales'],['#tf','trips'],['#vf','vid']]){const f=$(id),dt=()=>{if(f.elements.date)f.elements.date.value=today()};dt();f.onsubmit=e=>{e.preventDefault();data[list].push(Object.fromEntries(new FormData(f)));save();draw();f.reset();dt()}}
+
+// حاسبة: الضرب والقسمة قبل الجمع والطرح
+let ex='';
+function calc(s){const t=s.match(/\d*\.?\d+|[+\-×÷]/g)||[];let p=0;
+  const num=()=>{let sign=1;while(t[p]=='-'){p++;sign=-sign}return sign*parseFloat(t[p++])};
+  const term=()=>{let v=num();while(t[p]=='×'||t[p]=='÷'){const o=t[p++],m=num();v=o=='×'?v*m:v/m}return v};
+  let v=term();while(t[p]=='+'||t[p]=='-'){const o=t[p++],m=term();v=o=='+'?v+m:v-m}return v}
+for(const k of ['C','⌫','÷','×','7','8','9','-','4','5','6','+','1','2','3','=','0','.']){
+  const b=el('button',k,k=='='?'main':'');
+  b.onclick=()=>{if(k=='C')ex='';else if(k=='⌫')ex=ex.slice(0,-1);else if(k=='='){const v=calc(ex);ex=Number.isFinite(v)?String(+v.toFixed(8)):''}else ex+=k;$('#screen').value=ex||'0'};
+  $('#keys').append(b)}
+draw();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
